@@ -1,0 +1,36 @@
+name: Publish Journal v1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      ENV_NAME: dev
+      SECRET_KEY: release-test-only
+      DEBUG: "False"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r requirements.txt
+      - run: python manage.py check && python manage.py test
+      - working-directory: frontend
+        run: npm install && npm run build
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "Release already exists"
+          else
+            gh release create v1.0.0 --target "$GITHUB_SHA" --title "Journal v1.0.0" --notes "Modern Django REST and React blog with author workspace, comments, likes, local bookmarks, Docker development setup, CI and real browser screenshots. Portfolio release; production deployment and security audit are outside this release."
+          fi
