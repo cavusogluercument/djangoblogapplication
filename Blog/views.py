@@ -5,7 +5,8 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 
-from rest_framework.generics import CreateAPIView, ListAPIView, UpdateAPIView, DestroyAPIView
+from rest_framework.generics import CreateAPIView, ListAPIView, UpdateAPIView, DestroyAPIView, RetrieveAPIView
+from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.permissions import IsAuthenticated, AllowAny
 
 from .models import CategoryTable, Comment, Blog
@@ -63,8 +64,15 @@ class CommentDeleteCV(DestroyAPIView):
 
 # Blog concrete view for GET
 class BlogPageListCV(ListAPIView):
+    filter_backends = [SearchFilter, OrderingFilter]
+    search_fields = ['title', 'content', 'category__name', 'user__username']
+    ordering_fields = ['published_date', 'title']
+
     def get_queryset(self):
         qs = Blog.objects.select_related('user', 'category').order_by('-published_date', '-pk')
+        category = self.request.query_params.get('category')
+        if category:
+            qs = qs.filter(category__name__iexact=category)
         user = self.request.user
         if user.is_staff:
             return qs
@@ -120,3 +128,16 @@ class BlogPageDeleteCV(DestroyAPIView):
         if self.request.user.is_staff:
             return BlogSerializer
         return serializer  
+
+class BlogDetailCV(RetrieveAPIView):
+    serializer_class = UserBlogSerializer
+    permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        qs = Blog.objects.select_related('user', 'category')
+        user = self.request.user
+        if user.is_staff:
+            return qs
+        if user.is_authenticated:
+            return qs.filter(Q(status='p') | Q(user=user))
+        return qs.filter(status='p')
