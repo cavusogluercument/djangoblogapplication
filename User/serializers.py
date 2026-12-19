@@ -2,6 +2,8 @@ from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from rest_framework.authtoken.models import Token
 from dj_rest_auth.serializers import TokenSerializer
 from rest_framework.authtoken.serializers import AuthTokenSerializer
@@ -10,6 +12,7 @@ class RegisterSerializer(serializers.ModelSerializer):
    username = serializers.CharField(
       write_only=True, 
       required=True,
+      validators=[UniqueValidator(queryset=User.objects.all())],
       style={"input_type" : "username"}
       )
    email = serializers.EmailField(required=True, 
@@ -37,7 +40,7 @@ class RegisterSerializer(serializers.ModelSerializer):
       )
 
    def get_token(self, obj):
-      token = Token.objects.get(User=obj)
+      token = Token.objects.get(user=obj)
       return token.key
 
    def validate(self, data):
@@ -46,6 +49,10 @@ class RegisterSerializer(serializers.ModelSerializer):
              "message" : "Password fields did not match."
           })
        
+       try:
+          validate_password(data['password'], User(username=data['username'], email=data['email']))
+       except ValidationError as exc:
+          raise serializers.ValidationError({'password': exc.messages})
        return data
    
    def create(self, validated_data):
@@ -72,7 +79,7 @@ class UserTokenSerializer(serializers.ModelSerializer):
       )
 
 class CustomTokenSerializer(TokenSerializer):
-    user = UserTokenSerializer
+    user = UserTokenSerializer(read_only=True)
 
     class Meta:
         model = Token

@@ -3,7 +3,11 @@ from .views import CategoryListCV, CategoryCreateCV, CategoryUpdateCV, CategoryD
 from .views import CommentListCV, CommentCreateCV, CommentUpdateCV, CommentDeleteCV
 from .views import BlogPageListCV, BlogPageCreateCV, BlogPageUpdateCV, BlogPageDeleteCV
 
+from .views import BlogDetailCV, ArticleLikeView
+
 urlpatterns = [
+    path('posts/<int:pk>/like/', ArticleLikeView.as_view(), name='article-like'),
+    path('posts/<int:pk>/', BlogDetailCV.as_view(), name='blog-detail'),
     # Category Table
     path('categoryListCV/', CategoryListCV.as_view()),
     path('categoryCreateCV/', CategoryCreateCV.as_view()),

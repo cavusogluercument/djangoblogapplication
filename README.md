@@ -1,218 +1,160 @@
-# djangoblogapplication
+# Django Blog Application
 
-EN
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-REST_API-092E20)
+![Status](https://img.shields.io/badge/status-modernization-orange)
 
-This Django blog application provides a basic infrastructure for creating a blog website. Such an application allows users to add, edit, and publish blog posts, which can be viewed by other users or visitors.
+A REST-based publishing platform for articles, categories, comments and user accounts. Originally developed as a Django learning project, now being modernized into a portfolio-ready full-stack application.
 
-Adding and Displaying Blog Posts:
+## Features
 
-Users can add blog posts with titles, content, and date information. The added posts can later be viewed by users or visitors.
+- Article creation, editing, deletion and draft/published states.
+- Public article discovery with search, category filtering and ordering.
+- Article detail endpoint and image fields.
+- Token authentication and ownership-based permissions.
+- Staff-managed categories, Django admin and Swagger documentation.
+- Comment, like and view data models.
+- Regression tests for discovery and authorization (execution pending).
 
-Categorizing Posts:
+## Architecture
 
-Categorizing blog posts can help better organize content. For example, there can be blog posts categorized into topics such as technology, sports, fashion, etc.
+```mermaid
+flowchart LR
+    Client --> API[Django REST Framework]
+    API --> Blog[Blog app]
+    API --> User[User app]
+    Blog --> DB[(Database)]
+    User --> DB
+```
 
-Monitoring and Managing Comments:
+## Local development
 
-Users or visitors can add comments to blog posts. These comments are usually subject to moderation and management by a moderator.
+Requires Python 3.11 and pip. Existing dependency versions are legacy and scheduled for upgrade.
 
-User Authorization and Security:
+```bash
+git clone -b modernization-v1 https://github.com/cavusogluercument/djangoblogapplication.git
+cd djangoblogapplication
+python -m venv .venv
+```
 
-Users typically need a user account to add, edit, or delete their own posts. This requires the implementation of user authorization and security measures.
+Activate the environment: Windows PowerShell: `.venv\Scripts\Activate.ps1`; Linux/macOS: `source .venv/bin/activate`.
 
-Management with Admin Panel:
+```bash
+pip install -r requirements.txt
+```
 
-Using Django's provided admin panel, it's possible to manage, add, edit, and delete blog posts. This allows the site administrator to have control over the content.
+Copy `.env.example` to `.env` and set a unique local secret key. Use `ENV_NAME=dev` for SQLite development.
 
-SEO-Friendly URLs:
+```bash
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
 
-Providing unique, descriptive, and SEO-friendly URLs for blog posts is important for better rankings on search engines.
+## Frontend development
 
-RSS Feeds:
+The Journal interface uses React, TypeScript, Vite and custom responsive CSS. Start Django on port 8000 first, then in a separate terminal:
 
-Creating RSS feeds from blog posts allows readers to follow updates on your site.
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-Responsive Design:
+Open http://localhost:5173. The Vite development proxy forwards API and media requests to Django.
 
-A responsive design can be implemented to ensure users can comfortably view the blog on different devices such as computers, tablets, and phones.
+Production frontend build: `npm run build`.
 
-These features form the fundamental purposes of a Django blog application. By facilitating the addition, editing, and publishing of content, the application serves as a powerful tool for blog authors and site administrators.
+GitHub Actions checks Django and builds the frontend on pushes and pull requests. Results must be verified before release.
 
-Database Table Designs:
+## Author workspace
 
-Category Table
+Select **Write a story** in the frontend to sign in with an existing Django user account, create a draft or publish an article. Authentication tokens are held in component memory rather than persistent browser storage. Reloading or closing the workspace clears the local session state. Use Sign out to request server-side logout.
 
-name
+Account registration is available in the workspace. The workspace also lists the signed-in author's articles and supports editing and deletion. Advanced analytics and engagement workflows remain planned. The initial workspace has not yet been runtime-tested.
 
-Blog Table
+## API reference
 
-title (must be unique)
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /blog/blogListCV/ | List visible articles |
+| GET | /blog/posts/1/ | Article detail |
+| GET | /blog/categoryListCV/ | Categories |
+| POST | /blog/blogCreateCV/ | Create article |
+| PATCH | /blog/blogUpdateCV/1/ | Edit article |
+| DELETE | /blog/blogDeleteCV/1/ | Delete article |
+| POST | /user/register/ | Register |
+| POST | /user/auth/login/ | Authenticate |
+| GET | /swagger/ | Interactive API documentation |
 
-content
+Discovery example: `/blog/blogListCV/?search=robotics&category=Engineering&ordering=-published_date`.
 
-image
+Authenticated requests use the header `Authorization: Token YOUR_TOKEN`.
 
-category (relationship with Category Table - ForeignKey, OneToOne, or ManyToMany)
+## Article engagement
 
-publish_date
+Authenticated clients can create comments using the existing comment API. Comments require non-empty content and a published article. Use GET or PUT `/blog/posts/1/like/` with a token to read or set the current user's like state. PUT accepts `{"liked": true}` or `{"liked": false}`. Repeated requests set the same state rather than toggling it. The article detail interface supports authenticated likes and comments.
 
-user (relationship with User Table - ForeignKey, OneToOne, or ManyToMany)
+## Docker Compose (local development)
 
-status (using choices, e.g., ('d', 'Draft'), ('p', 'Published'))
+Copy .env.example to .env and set SECRET_KEY and SQL_PASSWORD, then run:
 
-Comment Table
+```bash
+docker compose up --build
+```
 
-user (relationship with User Table - ForeignKey, OneToOne, or ManyToMany)
+Frontend: http://localhost:5173. API: http://localhost:8000. PostgreSQL data and uploaded media use named volumes. This configuration is for local development, not a hardened production deployment.
 
-time_stamp
+## Testing
 
-content
+```bash
+python manage.py check
+python manage.py test
+```
 
-blog (relationship with Blog Table - ForeignKey, OneToOne, or ManyToMany)
+The modernization branch is under development; test results and deployment readiness have not yet been verified.
 
-Likes Table
+## Roadmap
 
-user (relationship with User Table - ForeignKey, OneToOne, or ManyToMany)
+- [x] Repository structure and configuration improvements
+- [x] Draft visibility and ownership rules
+- [x] Search, filtering and detail API
+- [x] Initial regression test cases
+- [x] Initial CI workflow
+- [ ] Dependency upgrades and verified CI
+- [x] Initial responsive React / TypeScript frontend
+- [x] Initial author sign-in and article creation workspace
+- [x] Account registration interface and password validation
+- [x] Author article listing, editing and deletion interface
+- [ ] Advanced dashboard analytics and engagement workflows
+- [x] Local Docker Compose configuration with PostgreSQL
+- [ ] Production deployment and verified screenshots
 
-blog (relationship with Blog Table - ForeignKey, OneToOne, or ManyToMany)
-likes
+## Türkçe
 
-PostViews Table
+Django REST Framework ile geliştirilen blog yönetim uygulaması. Makale, kategori, kullanıcı ve yorum altyapısı içerir. Modernizasyon sürecinde güvenlik, API, test ve kullanıcı arayüzü geliştirilmektedir.
 
-user (relationship with User Table - ForeignKey, OneToOne, or ManyToMany)
+## Author
 
-post_views
+[Ercüment Çavuşoğlu](https://github.com/cavusogluercument)
 
-blog (relationship with Blog Table - ForeignKey, OneToOne, or ManyToMany)
 
-time_stamp
+## Application screenshots
 
-Additional Requirements:
+Captured from the running application using Chromium and seeded demo data. [Download the verified screenshot artifact](https://github.com/cavusogluercument/djangoblogapplication/actions/runs/50504328553/artifacts/17316042206). Repository image previews appear after the screenshot publishing workflow completes.
 
-Write a method to calculate the total number of comments made.
+| Home | Dark mode |
+| --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Dark mode](docs/screenshots/dark.png) |
 
-Calculate the total number of likes.
+| Article | Author workspace |
+| --- | --- |
+| ![Article](docs/screenshots/article.png) | ![Author workspace](docs/screenshots/author.png) |
 
-Calculate the view count of blogs.
+<img src="docs/screenshots/mobile.png" alt="Mobile layout" width="320">
 
-User ID in tables with a user field should be automatically obtained from the token information.
+### Reader bookmarks
 
-Only the get operation should be allowed for category operations for every user. The put, post, and delete operations should be restricted to staff users only.
+Save stories and filter the current article list to saved stories. Bookmarks persist in browser local storage; they are not synchronized across devices or accounts.
 
-For blogs, every user can perform the get operation, but only the blog owner and staff users can perform update and delete operations.
-
-If a user is a staff member, they should be able to view and edit their blogs even if the status is 'd'; other users can only view those with status 'p'.
-
-If the user is a staff member, use BlogSerializer; otherwise, use UserBlogSerializer. Therefore, two serializers should be created for blogs, and regular users will not see the status field.
-
-When entering the details page of a blog, create a post view.
-
-Every user can edit their own comments and view comments made by others.
-
-
-
-
-
-TR
-
-Bu Django blog uygulaması, bir blog sitesi oluşturmak için temel bir altyapı sağlar. Bu tür bir uygulama, kullanıcıların blog yazıları eklemelerine, bu yazıları düzenlemelerine ve yayınlamalarına izin verir. 
-
-Blog Yazıları Eklemek ve Göstermek:
-
-Kullanıcılar, başlık, içerik ve tarih bilgileriyle birlikte blog yazıları ekleyebilir. Eklenen yazılar daha sonra kullanıcılar veya ziyaretçiler tarafından görüntülenebilir.
-
-Yazıları Kategorize Etmek:
-
-Blog yazılarını kategorilere ayırmak, içerikleri daha iyi organize etmeye yardımcı olabilir. Örneğin, teknoloji, spor, moda gibi kategorilere ayrılmış blog yazıları olabilir.
-
-Yorumları İzlemek ve Yönetmek:
-
-Kullanıcılar veya ziyaretçiler, blog yazılarına yorum ekleyebilir. Bu yorumlar genellikle moderatör tarafından kontrol edilebilir ve yönetilebilir.
-
-Kullanıcı Yetkilendirmesi ve Güvenlik:
-
-Kullanıcılar genellikle kendi yazılarını ekleyebilmek, düzenleyebilmek veya silebilmek için bir kullanıcı hesabına sahip olmalıdır. Bu, kullanıcı yetkilendirmesi ve güvenlik önlemlerinin uygulanmasını gerektirir.
-
-Admin Paneli İle Yönetim:
-
-Django'nun sağladığı admin paneli üzerinden blog yazılarını yönetmek, eklemek, düzenlemek ve silmek mümkündür. Bu, site yöneticisinin içerik üzerinde kontrol sahibi olmasını sağlar.
-
-SEO Dostu URL'ler:
-
-Blog yazılarına benzersiz, açıklayıcı ve SEO dostu URL'ler sağlamak, arama motorlarında daha iyi sıralama almak için önemlidir.
-
-RSS Beslemeleri:
-
-Blog yazılarından oluşturulan RSS beslemeleri, okuyucuların sitenizdeki güncellemeleri takip etmelerini sağlar.
-
-Responsive Tasarım:
-
-Kullanıcıların farklı cihazlarda (bilgisayarlar, tabletler, telefonlar) blogu rahatça görüntüleyebilmeleri için responsive bir tasarım sağlanabilir.
-
-Bu gibi özellikler, bir Django blog uygulamasının temel amaçlarını oluşturur. Uygulama, kullanıcıların içerik eklemesini, düzenlemesini ve yayınlamasını kolaylaştırarak blog yazarlarına ve site yöneticilerine güçlü bir araç sunar.
-
-1- Category Table
-name
-
-2- Blog Table
-title: her title farklı olmak zorunda
-
-content
-
-image
-
-category : Category Tablosu ile uygun olan ilişki kurulmalıdır. ForeigneKey - OneToOne veya ManyToMany
-
-publish_date
-
-user : User Tablosu  ile uygun olan ilişki kurulmalıdır. ForeigneKey - OneToOne veya ManyToMany
-
-status : choices kullanmanızı istiyorum ('d', 'Draft'), ('p', 'Published') şeklinde oluşturabilirsiniz.
-
-3- Comment Table
-
-user:
-
-User Tablosu  ile uygun olan ilişki kurulmalıdır. ForeigneKey - OneToOne veya ManyToMany
-time_stamp
-
-content
-
-blog : Blog Tablosu  ile uygun olan ilişki kurulmalıdır. ForeigneKey - OneToOne veya ManyToMany
-
-4- Likes Table
-
-user: User Tablosu  ile uygun olan ilişki kurulmalıdır. ForeigneKey - OneToOne veya ManyToMany
-
-blog: Blog Tablosu  ile uygun olan ilişki kurulmalıdır. ForeigneKey - OneToOne veya ManyToMany
-likes
-
-5- PostViews Table
-user: User Tablosu  ile uygun olan ilişki kurulmalıdır. ForeigneKey - OneToOne veya ManyToMany
-post_views
-
-blog: Blog Tablosu  ile uygun olan ilişki kurulmalıdır. ForeigneKey - OneToOne veya ManyToMany
-time_stamp
-
-6- Toplam kaç yorum yapıldığını hesaplayan bir method yazılmalı
-
-7- Toplam kaç tane like atıldığını hesaplayın
-
-8- Blogların görüntüleme sayısını hesaplayın
-
-9- User field olan tablolarda user id otomatik olarak token bilgisinden alınmalıdır
-
-10- category işlemlerinde sadece get işlemini her kullanıcı yapabilir, put post delete işlemlerini sadece staff user yapabilir:
-
-11- Bloglarda get işlemini her kullanıcı yapabilecek update ve delete işlemlerini yalnızca blog sahibi ve staff user yapabilecek:
-
-12-  Kullanıcı eğer blog sahibi ya da staff ise bloglarının status'u 'd' olsa bile görüntüleyip düzenleyebilecek: diğer kullanıcılar sadece status ‘p’ olanları görüntüleyebilecek
-
-13- Kullanı staff ise BlogSerializer kullansın değil ise UserBlogSerializer'ı kullansın: bu sebeple Blog için 2 tane serializer oluşturulmalı normal kullanıcılar status field’ını görmeyecek.
-
-14- Blog sayfasının detayına girdiğimizde post_view create edilecek
-
-15- Her kullanıcı kendi yorumunu düzenleyebilecek herkesin yorumunu görüntüleyebilecek
-
-
-
+The author workspace shows published and draft totals. Authentication is shared between the workspace and article engagement controls for the current page session.
