@@ -51,6 +51,22 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
+## Frontend development
+
+The Journal interface uses React, TypeScript, Vite and custom responsive CSS. Start Django on port 8000 first, then in a separate terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The Vite development proxy forwards API and media requests to Django.
+
+Production frontend build: `npm run build`.
+
+GitHub Actions checks Django and builds the frontend on pushes and pull requests. Results must be verified before release.
+
 ## API reference
 
 | Method | Endpoint | Purpose |
@@ -84,8 +100,9 @@ The modernization branch is under development; test results and deployment readi
 - [x] Draft visibility and ownership rules
 - [x] Search, filtering and detail API
 - [x] Initial regression test cases
+- [x] Initial CI workflow
 - [ ] Dependency upgrades and verified CI
-- [ ] Responsive React / TypeScript frontend
+- [x] Initial responsive React / TypeScript frontend
 - [ ] Author dashboard and engagement workflows
 - [ ] Docker deployment and verified screenshots
 
