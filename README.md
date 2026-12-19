@@ -137,3 +137,18 @@ Django REST Framework ile geliştirilen blog yönetim uygulaması. Makale, kateg
 ## Author
 
 [Ercüment Çavuşoğlu](https://github.com/cavusogluercument)
+
+
+## Application screenshots
+
+Captured from the running application using Chromium and seeded demo data. [Download the verified screenshot artifact](https://github.com/cavusogluercument/djangoblogapplication/actions/runs/50504328553/artifacts/17316042206). Repository image previews appear after the screenshot publishing workflow completes.
+
+| Home | Dark mode |
+| --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Dark mode](docs/screenshots/dark.png) |
+
+| Article | Author workspace |
+| --- | --- |
+| ![Article](docs/screenshots/article.png) | ![Author workspace](docs/screenshots/author.png) |
+
+<img src="docs/screenshots/mobile.png" alt="Mobile layout" width="320">
