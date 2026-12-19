@@ -1,0 +1,50 @@
+name: Application screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [modernization-v1]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    env:
+      ENV_NAME: dev
+      SECRET_KEY: screenshot-demo-only
+      DEBUG: "False"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r requirements.txt
+      - run: python manage.py migrate
+      - run: |
+          python manage.py shell <<'PY'
+          from django.contrib.auth.models import User
+          from Blog.models import Blog, CategoryTable
+          u = User.objects.create_user(username='demo', password='Journal-demo-2026!')
+          for title, category, content in [
+              ('Engineering a better tomorrow', 'Engineering', 'Explore how thoughtful engineering turns ideas into practical solutions.'),
+              ('The art of learning Python', 'Technology', 'Build confidence through small experiments and practical projects.'),
+              ('A new perspective on robotics', 'Robotics', 'Discover the intersection of software, electronics and intelligent machines.')]:
+              c, _ = CategoryTable.objects.get_or_create(name=category)
+              Blog.objects.create(user=u, title=title, category=c, content=content, status='p')
+          PY
+          python manage.py runserver 127.0.0.1:8000 > /tmp/backend.log 2>&1 &
+      - working-directory: frontend
+        run: |
+          npm install
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          npm run dev -- --host 127.0.0.1 > /tmp/frontend.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/blog/blogListCV/ && break; sleep 2; done
+          node scripts/screenshots.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: journal-screenshots
+          path: docs/screenshots/*.png
+          if-no-files-found: error
