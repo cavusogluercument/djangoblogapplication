@@ -4,3 +4,5 @@
 .header-actions{display:flex;flex-wrap:wrap;gap:8px}.author{background:var(--card);border-radius:18px;padding:24px;margin:16px 0}.author form{display:grid;gap:14px;max-width:680px}.author label{display:grid;gap:6px;font-weight:600}.author input,.author textarea,.author select{width:100%;font:inherit;padding:12px;border:1px solid var(--muted);border-radius:10px;background:var(--card);color:var(--fg)}.author button:disabled{opacity:.5;cursor:wait}
 
 .my-articles{margin-top:24px}.article-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 0;border-bottom:1px solid var(--muted)}.article-row span{flex:1;min-width:140px}
+
+.engagement{margin-top:2rem;padding-top:1rem;border-top:1px solid #8885}.engagement form{display:grid;gap:12px}.engagement textarea{display:block;width:100%;min-height:90px;font:inherit;padding:10px;box-sizing:border-box}.engagement .article-row{overflow-wrap:anywhere}
