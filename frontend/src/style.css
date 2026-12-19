@@ -2,3 +2,5 @@
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.filters button[aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:700}
 
 .header-actions{display:flex;flex-wrap:wrap;gap:8px}.author{background:var(--card);border-radius:18px;padding:24px;margin:16px 0}.author form{display:grid;gap:14px;max-width:680px}.author label{display:grid;gap:6px;font-weight:600}.author input,.author textarea,.author select{width:100%;font:inherit;padding:12px;border:1px solid var(--muted);border-radius:10px;background:var(--card);color:var(--fg)}.author button:disabled{opacity:.5;cursor:wait}
+
+.my-articles{margin-top:24px}.article-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 0;border-bottom:1px solid var(--muted)}.article-row span{flex:1;min-width:140px}
