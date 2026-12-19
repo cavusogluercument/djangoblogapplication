@@ -95,6 +95,16 @@ Authenticated requests use the header `Authorization: Token YOUR_TOKEN`.
 
 Authenticated clients can create comments using the existing comment API. Comments require non-empty content and a published article. Use GET or PUT `/blog/posts/1/like/` with a token to read or set the current user's like state. PUT accepts `{"liked": true}` or `{"liked": false}`. Repeated requests set the same state rather than toggling it. The frontend engagement interface remains planned.
 
+## Docker Compose (local development)
+
+Copy .env.example to .env and set SECRET_KEY and SQL_PASSWORD, then run:
+
+```bash
+docker compose up --build
+```
+
+Frontend: http://localhost:5173. API: http://localhost:8000. PostgreSQL data and uploaded media use named volumes. This configuration is for local development, not a hardened production deployment.
+
 ## Testing
 
 ```bash
@@ -117,7 +127,8 @@ The modernization branch is under development; test results and deployment readi
 - [x] Account registration interface and password validation
 - [x] Author article listing, editing and deletion interface
 - [ ] Advanced dashboard analytics and engagement workflows
-- [ ] Docker deployment and verified screenshots
+- [x] Local Docker Compose configuration with PostgreSQL
+- [ ] Production deployment and verified screenshots
 
 ## Türkçe
 
