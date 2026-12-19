@@ -143,3 +143,26 @@ class BlogDetailCV(RetrieveAPIView):
         if user.is_authenticated:
             return qs.filter(Q(status='p') | Q(user=user))
         return qs.filter(status='p')
+
+
+from django.db import transaction
+from rest_framework.views import APIView
+from .models import Likes
+
+class ArticleLikeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        article = get_object_or_404(Blog, pk=pk, status='p')
+        return Response({'liked': article.likes.filter(user=request.user, likes=True).exists(), 'count': article.likes.filter(likes=True).values('user_id').distinct().count()})
+
+    @transaction.atomic
+    def put(self, request, pk):
+        article = get_object_or_404(Blog.objects.select_for_update(), pk=pk, status='p')
+        liked = request.data.get('liked')
+        if not isinstance(liked, bool):
+            return Response({'liked': 'A boolean is required.'}, status=400)
+        article.likes.filter(user=request.user).delete()
+        if liked:
+            Likes.objects.create(blog=article, user=request.user, likes=True)
+        return self.get(request, pk)
