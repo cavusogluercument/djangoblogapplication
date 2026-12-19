@@ -74,6 +74,8 @@ class BlogPageListCV(ListAPIView):
         if category:
             qs = qs.filter(category__name__iexact=category)
         user = self.request.user
+        if self.request.query_params.get('mine') == '1':
+            return qs.filter(user=user) if user.is_authenticated else qs.none()
         if user.is_staff:
             return qs
         if user.is_authenticated:
