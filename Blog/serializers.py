@@ -7,14 +7,14 @@ class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = CategoryTable
         fields = (
-            'name'
+            'name',
         )
 
 # Comment serializer
 class CommentSerializer(serializers.ModelSerializer):
     user = serializers.StringRelatedField()
     blog = serializers.StringRelatedField()
-    blog_id = serializers.IntegerField()
+    blog_id = serializers.PrimaryKeyRelatedField(source='blog', queryset=Blog.objects.filter(status='p'))
 
     class Meta:
         model = Comment
@@ -37,7 +37,7 @@ class CommentSerializer(serializers.ModelSerializer):
 class PostViewsSerializer(serializers.ModelSerializer):
     user = serializers.StringRelatedField()
     blog = serializers.StringRelatedField()
-    blog_id = serializers.IntegerField()
+    blog_id = serializers.PrimaryKeyRelatedField(source='blog', queryset=Blog.objects.filter(status='p'))
 
     class Meta:
         model = PostViews
@@ -60,7 +60,7 @@ class PostViewsSerializer(serializers.ModelSerializer):
 class LikesSerializer(serializers.ModelSerializer):
     user = serializers.StringRelatedField()
     blog = serializers.StringRelatedField()
-    blog_id = serializers.IntegerField()
+    blog_id = serializers.PrimaryKeyRelatedField(source='blog', queryset=Blog.objects.filter(status='p'))
 
     class Meta:
         model = Likes
@@ -81,20 +81,21 @@ class LikesSerializer(serializers.ModelSerializer):
 # Blog serializer    
 class BlogSerializer(serializers.ModelSerializer):
     user = serializers.StringRelatedField()
-    category_id = serializers.IntegerField()
+    category_id = serializers.PrimaryKeyRelatedField(source='category', queryset=CategoryTable.objects.all(), required=False, allow_null=True)
 
     count_of_comments = serializers.SerializerMethodField()
     count_of_views = serializers.SerializerMethodField()
     count_of_likes = serializers.SerializerMethodField()
 
     comment = CommentSerializer(many=True, read_only=True)
-    post_view = PostViewsSerializer(many=True, read_only=True)
-    like = LikesSerializer(many=True, read_only=True)
+    post_view = PostViewsSerializer(source='post_views', many=True, read_only=True)
+    like = LikesSerializer(source='likes', many=True, read_only=True)
 
     class Meta:
         model = Blog
         fields = (
             'user',
+            'id',
             'title', 
             'content',
             'category_id',
@@ -108,7 +109,7 @@ class BlogSerializer(serializers.ModelSerializer):
             'status',
             'published_date',
             )
-        read_only_fields = ('user',)
+        read_only_fields = ('user', 'category')
 
     def get_count_of_comments(self, obj):
         return obj.comment.count()
@@ -128,20 +129,21 @@ class BlogSerializer(serializers.ModelSerializer):
 # User Blog serializer
 class UserBlogSerializer(serializers.ModelSerializer):
     user = serializers.StringRelatedField()
-    category_id = serializers.IntegerField()
+    category_id = serializers.PrimaryKeyRelatedField(source='category', queryset=CategoryTable.objects.all(), required=False, allow_null=True)
 
     count_of_comments = serializers.SerializerMethodField()
     count_of_views = serializers.SerializerMethodField()
     count_of_likes = serializers.SerializerMethodField()
 
     comment = CommentSerializer(many=True, read_only=True)
-    post_view = PostViewsSerializer(many=True, read_only=True)
-    like = LikesSerializer(many=True, read_only=True)
+    post_view = PostViewsSerializer(source='post_views', many=True, read_only=True)
+    like = LikesSerializer(source='likes', many=True, read_only=True)
 
     class Meta:
         model = Blog
         fields = (
             'user',
+            'id',
             'title', 
             'content',
             'category_id',
@@ -152,9 +154,10 @@ class UserBlogSerializer(serializers.ModelSerializer):
             'count_of_views',
             'like',
             'count_of_likes',
+            'status',
             'published_date',
             )
-        read_only_fields = ('user',)
+        read_only_fields = ('user', 'category')
 
     def get_count_of_comments(self, obj):
         return obj.comment.count()
