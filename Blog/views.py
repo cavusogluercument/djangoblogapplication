@@ -1,3 +1,4 @@
+from django.db.models import Q
 from django.shortcuts import render, get_object_or_404
 
 from rest_framework.decorators import api_view
@@ -38,7 +39,7 @@ class CategoryDeleteCV(DestroyAPIView):
 
 # Comment concrete view for GET
 class CommentListCV(ListAPIView):
-    queryset = Comment.objects.all()
+    queryset = Comment.objects.filter(blog__status='p').select_related('user', 'blog')
     serializer_class =  CommentSerializer
     permission_classes = [AllowAny]
 
@@ -62,7 +63,15 @@ class CommentDeleteCV(DestroyAPIView):
 
 # Blog concrete view for GET
 class BlogPageListCV(ListAPIView):
-    queryset = Blog.objects.all()
+    def get_queryset(self):
+        qs = Blog.objects.select_related('user', 'category').order_by('-published_date', '-pk')
+        user = self.request.user
+        if user.is_staff:
+            return qs
+        if user.is_authenticated:
+            return qs.filter(Q(status='p') | Q(user=user))
+        return qs.filter(status='p')
+
     serializer_class = UserBlogSerializer
     permission_classes = [AllowAny]
     
@@ -77,7 +86,7 @@ class BlogPageListCV(ListAPIView):
 class BlogPageCreateCV(CreateAPIView):
     queryset = Blog.objects.all()
     serializer_class = UserBlogSerializer
-    permission_classes = [IsOwnerOrReadOnly, IsStaffOrReadOnly] 
+    permission_classes = [IsAuthenticated, IsOwnerOrReadOnly] 
 
     def get_serializer_class(self):
         serializer = super().get_serializer_class()
@@ -90,7 +99,7 @@ class BlogPageCreateCV(CreateAPIView):
 class BlogPageUpdateCV(UpdateAPIView):
     queryset = Blog.objects.all()
     serializer_class = UserBlogSerializer
-    permission_classes = [IsOwnerOrReadOnly, IsStaffOrReadOnly] 
+    permission_classes = [IsAuthenticated, IsOwnerOrReadOnly] 
 
     def get_serializer_class(self):
         serializer = super().get_serializer_class()
@@ -103,7 +112,7 @@ class BlogPageUpdateCV(UpdateAPIView):
 class BlogPageDeleteCV(DestroyAPIView):
     queryset = Blog.objects.all()
     serializer_class = UserBlogSerializer
-    permission_classes = [IsOwnerOrReadOnly, IsStaffOrReadOnly] 
+    permission_classes = [IsAuthenticated, IsOwnerOrReadOnly] 
 
     def get_serializer_class(self):
         serializer = super().get_serializer_class()
