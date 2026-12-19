@@ -93,7 +93,7 @@ Authenticated requests use the header `Authorization: Token YOUR_TOKEN`.
 
 ## Article engagement
 
-Authenticated clients can create comments using the existing comment API. Comments require non-empty content and a published article. Use GET or PUT `/blog/posts/1/like/` with a token to read or set the current user's like state. PUT accepts `{"liked": true}` or `{"liked": false}`. Repeated requests set the same state rather than toggling it. The frontend engagement interface remains planned.
+Authenticated clients can create comments using the existing comment API. Comments require non-empty content and a published article. Use GET or PUT `/blog/posts/1/like/` with a token to read or set the current user's like state. PUT accepts `{"liked": true}` or `{"liked": false}`. Repeated requests set the same state rather than toggling it. The article detail interface supports authenticated likes and comments.
 
 ## Docker Compose (local development)
 
@@ -156,3 +156,5 @@ Captured from the running application using Chromium and seeded demo data. [Down
 ### Reader bookmarks
 
 Save stories and filter the current article list to saved stories. Bookmarks persist in browser local storage; they are not synchronized across devices or accounts.
+
+The author workspace shows published and draft totals. Authentication is shared between the workspace and article engagement controls for the current page session.
