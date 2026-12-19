@@ -71,7 +71,7 @@ GitHub Actions checks Django and builds the frontend on pushes and pull requests
 
 Select **Write a story** in the frontend to sign in with an existing Django user account, create a draft or publish an article. Authentication tokens are held in component memory rather than persistent browser storage. Reloading or closing the workspace clears the local session state. Use Sign out to request server-side logout.
 
-Registration, editing existing articles and a full author dashboard remain planned. The initial workspace has not yet been runtime-tested.
+Account registration is available in the workspace. Editing existing articles and a full author dashboard remain planned. The initial workspace has not yet been runtime-tested.
 
 ## API reference
 
@@ -110,6 +110,7 @@ The modernization branch is under development; test results and deployment readi
 - [ ] Dependency upgrades and verified CI
 - [x] Initial responsive React / TypeScript frontend
 - [x] Initial author sign-in and article creation workspace
+- [x] Account registration interface and password validation
 - [ ] Full author dashboard and engagement workflows
 - [ ] Docker deployment and verified screenshots
 
