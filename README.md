@@ -152,3 +152,7 @@ Captured from the running application using Chromium and seeded demo data. [Down
 | ![Article](docs/screenshots/article.png) | ![Author workspace](docs/screenshots/author.png) |
 
 <img src="docs/screenshots/mobile.png" alt="Mobile layout" width="320">
+
+### Reader bookmarks
+
+Save stories and filter the current article list to saved stories. Bookmarks persist in browser local storage; they are not synchronized across devices or accounts.
