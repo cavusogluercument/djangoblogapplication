@@ -91,6 +91,10 @@ Discovery example: `/blog/blogListCV/?search=robotics&category=Engineering&order
 
 Authenticated requests use the header `Authorization: Token YOUR_TOKEN`.
 
+## Article engagement
+
+Authenticated clients can create comments using the existing comment API. Comments require non-empty content and a published article. Use GET or PUT `/blog/posts/1/like/` with a token to read or set the current user's like state. PUT accepts `{"liked": true}` or `{"liked": false}`. Repeated requests set the same state rather than toggling it. The frontend engagement interface remains planned.
+
 ## Testing
 
 ```bash
