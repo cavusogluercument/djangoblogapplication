@@ -96,6 +96,7 @@ class BlogSerializer(serializers.ModelSerializer):
         fields = (
             'user',
             'id',
+            'image',
             'title', 
             'content',
             'category_id',
@@ -144,6 +145,7 @@ class UserBlogSerializer(serializers.ModelSerializer):
         fields = (
             'user',
             'id',
+            'image',
             'title', 
             'content',
             'category_id',
