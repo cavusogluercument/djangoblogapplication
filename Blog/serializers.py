@@ -12,6 +12,7 @@ class CategorySerializer(serializers.ModelSerializer):
 
 # Comment serializer
 class CommentSerializer(serializers.ModelSerializer):
+    content = serializers.CharField(max_length=5000, allow_blank=False)
     user = serializers.StringRelatedField()
     blog = serializers.StringRelatedField()
     blog_id = serializers.PrimaryKeyRelatedField(source='blog', queryset=Blog.objects.filter(status='p'))
@@ -19,6 +20,7 @@ class CommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Comment
         fields = (
+            'id',
             'user',
             'blog_id',
             'blog',
@@ -119,7 +121,7 @@ class BlogSerializer(serializers.ModelSerializer):
         return obj.post_views.filter(post_views=True).count()
     
     def get_count_of_likes(self, obj):
-        return obj.likes.filter(likes=True).count()
+        return obj.likes.filter(likes=True).values('user_id').distinct().count()
     
     # Getting id automatically from token information django
     def create(self, validated_data):
