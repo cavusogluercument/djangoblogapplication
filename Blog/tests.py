@@ -39,3 +39,18 @@ class BlogDiscoveryTests(APITestCase):
         response = self.client.delete(f'/blog/blogDeleteCV/{self.public.pk}/')
         self.assertEqual(response.status_code, 403)
         self.assertTrue(Blog.objects.filter(pk=self.public.pk).exists())
+
+    def test_like_is_idempotent(self):
+        self.client.force_authenticate(self.other)
+        url = f'/blog/posts/{self.public.pk}/like/'
+        for _ in range(2):
+            response = self.client.put(url, {'liked': True}, format='json')
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.data['count'], 1)
+        response = self.client.put(url, {'liked': False}, format='json')
+        self.assertEqual(response.data['count'], 0)
+
+    def test_cannot_like_draft(self):
+        self.client.force_authenticate(self.other)
+        response = self.client.put(f'/blog/posts/{self.draft.pk}/like/', {'liked': True}, format='json')
+        self.assertEqual(response.status_code, 404)
